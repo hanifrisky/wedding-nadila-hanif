@@ -75,11 +75,15 @@ class WeddingHandler(SimpleHTTPRequestHandler):
                 self.serve_file(footer_file, 'text/html; charset=utf-8')
                 return
 
-        # Check SPA routes: cover, undangan, page-2, page-4
+        # Check routes: cover ('') vs undangan ('undangan', 'undangan.html', 'page-2', 'page-4')
         clean_rel = rel_path.rstrip('/')
-        if clean_rel in ('', 'undangan', 'page-2', 'page-4'):
+        if clean_rel == '':
             index_path = os.path.join(BASE_DIR, 'index.html')
             self.serve_file(index_path, 'text/html; charset=utf-8')
+            return
+        if clean_rel in ('undangan', 'undangan.html', 'page-2', 'page-4'):
+            undangan_path = os.path.join(BASE_DIR, 'undangan.html')
+            self.serve_file(undangan_path, 'text/html; charset=utf-8')
             return
 
         # Static assets

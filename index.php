@@ -146,6 +146,7 @@ if ($uri !== '/' && file_exists($filePath) && is_file($filePath)) {
         'm3u' => 'application/x-mpegURL',
         'm3u8' => 'application/x-mpegURL',
         'mp4' => 'video/mp4',
+        'm4a' => 'audio/mp4',
         'mp3' => 'audio/mpeg',
         'png' => 'image/png',
         'jpg' => 'image/jpeg',
@@ -169,6 +170,10 @@ if (strpos($uri, '/_assets/') !== false || preg_match('/\.(js|css|png|jpe?g|gif|
     exit;
 }
 
-// 5. Default SPA fallback: render index.html for all routes
+// 5. Route /undangan or /undangan.html to undangan.html, and default fallback to index.html
 header('Content-Type: text/html; charset=utf-8');
-readfile(__DIR__ . '/index.html');
+if (preg_match('#/undangan(\.html)?/?$#i', $uri)) {
+    readfile(__DIR__ . '/undangan.html');
+} else {
+    readfile(__DIR__ . '/index.html');
+}
