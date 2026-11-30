@@ -1264,7 +1264,7 @@
         });
       });
 
-      // Observe sections entering viewport + scroll fallback so fast scrolling never skips a section
+      // Observe sections entering viewport: trigger only when the section is near the center of the screen / mostly visible (~55% visible)
       function triggerSectionAnim(sec) {
         if (!sec || sec.getAttribute('data-sec-played') === '1') return;
         sec.setAttribute('data-sec-played', '1');
@@ -1281,12 +1281,12 @@
 
       var observer = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.52) {
             triggerSectionAnim(entry.target);
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.05 });
+      }, { threshold: [0.52, 0.65, 0.8] });
 
       var allAnimSections = Array.from(document.querySelectorAll('section.rGeu6w')).filter(function(sec) {
         var baseSecId = (sec.id || '').replace(/_m$/, '');
@@ -1299,10 +1299,21 @@
 
       function checkVisibleSectionsOnScroll() {
         var vh = window.innerHeight || document.documentElement.clientHeight;
+        var screenCenterY = vh * 0.5;
         allAnimSections.forEach(function(sec) {
           if (sec.getAttribute('data-sec-played') === '1') return;
           var rect = sec.getBoundingClientRect();
-          if (rect.height > 0 && rect.top < vh * 0.95 && rect.bottom > 0) {
+          if (rect.height <= 0) return;
+
+          // Calculate how much of the section is visible inside the viewport
+          var visibleTop = Math.max(0, rect.top);
+          var visibleBottom = Math.min(vh, rect.bottom);
+          var visibleHeight = Math.max(0, visibleBottom - visibleTop);
+          var visibleRatio = visibleHeight / Math.min(rect.height, vh);
+
+          // Trigger when section covers the vertical center of the screen OR at least 55% of the section is visible
+          var coversCenter = (rect.top <= screenCenterY && rect.bottom >= screenCenterY) && (visibleRatio >= 0.45);
+          if (visibleRatio >= 0.55 || coversCenter) {
             triggerSectionAnim(sec);
           }
         });

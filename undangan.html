@@ -528,14 +528,32 @@
       color: #475569;
     }
     .doa-message {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: #334155;
-      background: #ffffff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border-left: 3px solid #0a5980;
+      position: relative;
+      font-size: 13.8px;
+      line-height: 1.65;
+      color: #1e293b;
+      background: linear-gradient(135deg, #f4f9ff 0%, #ffffff 100%);
+      padding: 13px 16px 13px 18px;
+      border-radius: 4px 14px 14px 14px;
+      border: 1px solid #d8eafc;
+      border-left: 3.5px solid #0a5980;
+      box-shadow: 0 3px 10px rgba(10, 89, 128, 0.04);
       word-break: break-word;
+      white-space: pre-line;
+      margin-top: 2px;
+      overflow: hidden;
+    }
+    .doa-message::after {
+      content: "”";
+      position: absolute;
+      right: 10px;
+      bottom: -14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 54px;
+      line-height: 1;
+      color: rgba(10, 89, 128, 0.07);
+      pointer-events: none;
+      user-select: none;
     }
     /* Empty state */
     .doa-empty {
@@ -3628,7 +3646,6 @@
                                           <div class="Pr6LEA"></div>
                                         </div>
                                       </div>
-                                      
                                       <div id="LBYmnvcr47QcV0QM" class="DF_utQ _0xkaeQ" style="width: 134.028px; height: 205.652px; transform: translate(508.554px, 168.465px);">
                                         <div style="position: absolute; top: 0px; left: 0px; transform-origin: 0px 0px; height: 205.652px; width: 134.028px; transform: scale(1);">
                                           <div class="hWv4NA" style="width: 134.028px; height: 205.652px; left: 0px; top: 0px;">
@@ -3659,9 +3676,9 @@
                                         </div>
                                       </div>
                                       <div id="LB1JXnzyR2m2gLJp" class="DF_utQ _0xkaeQ" style="width: 137.283px; height: 207.435px; transform: translate(709.12px, 552.131px);">
-                                        <div class="Izwocg" style="width: 138.29px; height: 207.435px; transform: translate(-150px,-80px);">
-                                              <img class="_7_i_XA" crossorigin="anonymous" draggable="false" src="_assets/media/042c3c76f0afb483324e9def2c6c1d47.png">
-                                        </div>
+                                        <div class="Izwocg" style="width: 138.29px; height: 207.435px; transform: translate(-150px, -80px) rotate(0deg);">
+                                                    <img class="_7_i_XA" crossorigin="anonymous" draggable="false" src="_assets/media/042c3c76f0afb483324e9def2c6c1d47.png">
+                                                  </div>
                                         <div class="Zp7NQw">
                                           <div class="a26Xuw">
                                             <div class="PcHy7w">
@@ -4581,11 +4598,19 @@
                                         </div>
                                       </div>
                                       <div id="LB1JXnzyR2m2gLJp_m" class="DF_utQ _0xkaeQ" style="width: 89.0353px; height: 134.533px; transform: translate(222.642px, 360.009px);">
-                                        <div class="Izwocg" style="width: 89.6885px; height: 134.533px; transform: translate(-80px, -30px);">
+                                        <div class="Izwocg" style="width: 89.6885px; height: 134.533px; transform: translate(-80px, -30px) rotate(0deg);">
                                             <img class="_7_i_XA" crossorigin="anonymous" draggable="false" src="_assets/media/042c3c76f0afb483324e9def2c6c1d47.png">
                                         </div>
                                         <div class="Zp7NQw">
-                                          
+                                          <div class="a26Xuw">
+                                            <div class="PcHy7w">
+                                              <div class="uk_25A Ty61NA">
+                                                <div class="H5qArQ">
+                                                  
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </div>
                                           <div style="position: absolute; top: 0px; left: 0px; transform-origin: 0px 0px; height: 134.533px; width: 89.0353px; pointer-events: none; transform: scale(1);"></div>
                                         </div>
                                       </div>
@@ -5481,7 +5506,6 @@
         { id: 'LBMh7fS003pKhkvL', type: 'slide-up',   delay: 550, dur: 850, dy: 50 },
         { id: 'LB9kmdfvvCXDgWjh', type: 'slide-up',   delay: 650, dur: 850, dy: 50 },
         { id: 'LB6wYScRvSlcgLjG', type: 'slide-up',   delay: 750, dur: 850, dy: 50 },
-        { id: 'LB1JXnzyR2m2gLJp', type: 'slide-up',   delay: 850, dur: 850, dy: 50 }
       ],
 
       // UNDANGAN SLIDE 9: 3 Foto Vertikal & "11 Desember 2026" (Exact recorded K=21 timings)
@@ -5676,7 +5700,7 @@
         });
       });
 
-      // Observe sections entering viewport + scroll fallback so fast scrolling never skips a section
+      // Observe sections entering viewport: trigger only when the section is near the center of the screen / mostly visible (~55% visible)
       function triggerSectionAnim(sec) {
         if (!sec || sec.getAttribute('data-sec-played') === '1') return;
         sec.setAttribute('data-sec-played', '1');
@@ -5693,12 +5717,12 @@
 
       var observer = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.52) {
             triggerSectionAnim(entry.target);
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.05 });
+      }, { threshold: [0.52, 0.65, 0.8] });
 
       var allAnimSections = Array.from(document.querySelectorAll('section.rGeu6w')).filter(function(sec) {
         var baseSecId = (sec.id || '').replace(/_m$/, '');
@@ -5711,10 +5735,21 @@
 
       function checkVisibleSectionsOnScroll() {
         var vh = window.innerHeight || document.documentElement.clientHeight;
+        var screenCenterY = vh * 0.5;
         allAnimSections.forEach(function(sec) {
           if (sec.getAttribute('data-sec-played') === '1') return;
           var rect = sec.getBoundingClientRect();
-          if (rect.height > 0 && rect.top < vh * 0.95 && rect.bottom > 0) {
+          if (rect.height <= 0) return;
+
+          // Calculate how much of the section is visible inside the viewport
+          var visibleTop = Math.max(0, rect.top);
+          var visibleBottom = Math.min(vh, rect.bottom);
+          var visibleHeight = Math.max(0, visibleBottom - visibleTop);
+          var visibleRatio = visibleHeight / Math.min(rect.height, vh);
+
+          // Trigger when section covers the vertical center of the screen OR at least 55% of the section is visible
+          var coversCenter = (rect.top <= screenCenterY && rect.bottom >= screenCenterY) && (visibleRatio >= 0.45);
+          if (visibleRatio >= 0.55 || coversCenter) {
             triggerSectionAnim(sec);
           }
         });

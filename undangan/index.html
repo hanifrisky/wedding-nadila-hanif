@@ -529,14 +529,32 @@
       color: #475569;
     }
     .doa-message {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: #334155;
-      background: #ffffff;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border-left: 3px solid #0a5980;
+      position: relative;
+      font-size: 13.8px;
+      line-height: 1.65;
+      color: #1e293b;
+      background: linear-gradient(135deg, #f4f9ff 0%, #ffffff 100%);
+      padding: 13px 16px 13px 18px;
+      border-radius: 4px 14px 14px 14px;
+      border: 1px solid #d8eafc;
+      border-left: 3.5px solid #0a5980;
+      box-shadow: 0 3px 10px rgba(10, 89, 128, 0.04);
       word-break: break-word;
+      white-space: pre-line;
+      margin-top: 2px;
+      overflow: hidden;
+    }
+    .doa-message::after {
+      content: "”";
+      position: absolute;
+      right: 10px;
+      bottom: -14px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 54px;
+      line-height: 1;
+      color: rgba(10, 89, 128, 0.07);
+      pointer-events: none;
+      user-select: none;
     }
     /* Empty state */
     .doa-empty {
@@ -5739,7 +5757,7 @@
         });
       });
 
-      // Observe sections entering viewport + scroll fallback so fast scrolling never skips a section
+      // Observe sections entering viewport: trigger only when the section is near the center of the screen / mostly visible (~55% visible)
       function triggerSectionAnim(sec) {
         if (!sec || sec.getAttribute('data-sec-played') === '1') return;
         sec.setAttribute('data-sec-played', '1');
@@ -5756,12 +5774,12 @@
 
       var observer = new IntersectionObserver(function(entries) {
         entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.52) {
             triggerSectionAnim(entry.target);
             observer.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.05 });
+      }, { threshold: [0.52, 0.65, 0.8] });
 
       var allAnimSections = Array.from(document.querySelectorAll('section.rGeu6w')).filter(function(sec) {
         var baseSecId = (sec.id || '').replace(/_m$/, '');
@@ -5774,10 +5792,21 @@
 
       function checkVisibleSectionsOnScroll() {
         var vh = window.innerHeight || document.documentElement.clientHeight;
+        var screenCenterY = vh * 0.5;
         allAnimSections.forEach(function(sec) {
           if (sec.getAttribute('data-sec-played') === '1') return;
           var rect = sec.getBoundingClientRect();
-          if (rect.height > 0 && rect.top < vh * 0.95 && rect.bottom > 0) {
+          if (rect.height <= 0) return;
+
+          // Calculate how much of the section is visible inside the viewport
+          var visibleTop = Math.max(0, rect.top);
+          var visibleBottom = Math.min(vh, rect.bottom);
+          var visibleHeight = Math.max(0, visibleBottom - visibleTop);
+          var visibleRatio = visibleHeight / Math.min(rect.height, vh);
+
+          // Trigger when section covers the vertical center of the screen OR at least 55% of the section is visible
+          var coversCenter = (rect.top <= screenCenterY && rect.bottom >= screenCenterY) && (visibleRatio >= 0.45);
+          if (visibleRatio >= 0.55 || coversCenter) {
             triggerSectionAnim(sec);
           }
         });
