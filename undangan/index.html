@@ -318,6 +318,122 @@
       animation: canvaBirdFloat 3.6s ease-in-out infinite;
       transform-origin: center center;
     }
+    /* ======================================================== */
+    /* WEDDING PAGE PRELOADER OVERLAY                           */
+    /* ======================================================== */
+    #wedding-preloader {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 99999;
+      background: radial-gradient(circle at center, #ffffff 0%, #edf5fc 65%, #dceaf8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 1;
+      visibility: visible;
+      user-select: none;
+    }
+    #wedding-preloader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+    .preloader-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .preloader-ring-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .preloader-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(10, 89, 128, 0.12);
+      border-top-color: #0a5980;
+      border-right-color: rgba(10, 89, 128, 0.45);
+      animation: preloaderSpin 1.35s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
+    }
+    .preloader-ring-inner {
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(10, 89, 128, 0.28);
+      animation: preloaderSpinReverse 6s linear infinite;
+    }
+    .preloader-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      animation: preloaderPulse 2s ease-in-out infinite;
+      filter: drop-shadow(0 4px 10px rgba(10, 89, 128, 0.12));
+    }
+    .preloader-subtitle {
+      font-family: -apple-system, BlinkMacSystemFont, "Canva Sans", "Segoe UI", Roboto, sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #527596;
+      margin-bottom: 6px;
+    }
+    .preloader-title {
+      font-family: YAEz2L9phwY_0, "The Seasons", Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: #1f3260;
+      letter-spacing: 0.5px;
+      margin: 0 0 16px 0;
+    }
+    .preloader-bar-track {
+      width: 140px;
+      height: 3px;
+      background: rgba(10, 89, 128, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      position: relative;
+    }
+    .preloader-bar-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, #0a5980, #2b8cbe, transparent);
+      border-radius: 99px;
+      animation: preloaderShimmer 1.2s ease-in-out infinite;
+    }
+    @keyframes preloaderSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes preloaderSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes preloaderPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.9; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+    @keyframes preloaderShimmer {
+      0% { left: -45%; }
+      100% { left: 100%; }
+    }
   </style>
   <script>
   (function() {
@@ -634,6 +750,21 @@
   </script>
 </head>
 <body>
+  <!-- WEDDING PAGE PRELOADER -->
+  <div id="wedding-preloader" aria-label="Memuat Undangan">
+    <div class="preloader-inner">
+      <div class="preloader-ring-wrap">
+        <div class="preloader-ring-outer"></div>
+        <div class="preloader-ring-inner"></div>
+        <img src="_assets/media/Logo.png" alt="Logo Nadila &amp; Hanif" class="preloader-logo">
+      </div>
+      <div class="preloader-subtitle">The Wedding of</div>
+      <h2 class="preloader-title">Nadila &amp; Hanif</h2>
+      <div class="preloader-bar-track">
+        <div class="preloader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
   <div id="root">
     <div class="yIDCqA">
       <main class="_8OlyIw">
@@ -5812,16 +5943,64 @@
         });
       }
 
-      window.addEventListener('scroll', checkVisibleSectionsOnScroll, true);
-      checkVisibleSectionsOnScroll();
-    }
+        window.addEventListener('scroll', checkVisibleSectionsOnScroll, true);
+        checkVisibleSectionsOnScroll();
+      }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initAnimations);
-    } else {
-      initAnimations();
-    }
-  })();
+      function startAfterPreloader() {
+        var preloader = document.getElementById('wedding-preloader');
+        var dismissed = false;
+
+        function dismissPreloader() {
+          if (dismissed) return;
+          dismissed = true;
+          if (preloader) {
+            preloader.classList.add('is-hidden');
+            setTimeout(function() {
+              if (preloader && preloader.parentNode) {
+                preloader.parentNode.removeChild(preloader);
+              }
+            }, 700);
+          }
+          // Start entrance animations right as the loader fades out
+          initAnimations();
+        }
+
+        // Prepare elements in hidden state immediately so nothing flashes behind the loader
+        setupContinuousAnimations();
+        Object.keys(SECTION_ANIMS).forEach(function(secBaseId) {
+          var configs = SECTION_ANIMS[secBaseId];
+          configs.forEach(function(cfg) {
+            getEls(cfg.id).forEach(function(el) {
+              prepareElement(el, cfg);
+            });
+          });
+        });
+
+        var minTimeElapsed = false;
+        var pageLoaded = document.readyState === 'complete';
+
+        setTimeout(function() {
+          minTimeElapsed = true;
+          if (pageLoaded) dismissPreloader();
+        }, 900);
+
+        if (!pageLoaded) {
+          window.addEventListener('load', function() {
+            pageLoaded = true;
+            if (minTimeElapsed) dismissPreloader();
+          });
+          // Fallback max timeout (2.8s) so slow external assets never block the invitation
+          setTimeout(dismissPreloader, 2800);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startAfterPreloader);
+      } else {
+        startAfterPreloader();
+      }
+    })();
   </script>
   <!-- SCRIPT DAFTAR DOA & UCAPAN (STATIC PRE-RENDERED SECTION) -->
   <script>
