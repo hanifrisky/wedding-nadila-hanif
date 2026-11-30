@@ -160,6 +160,9 @@ if ($uri !== '/' && file_exists($filePath) && is_file($filePath)) {
     if (isset($mimes[$ext])) {
         header('Content-Type: ' . $mimes[$ext]);
     }
+    if (in_array($ext, ['css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'woff', 'woff2', 'm4a', 'mp3', 'mp4'], true)) {
+        header('Cache-Control: public, max-age=31536000, immutable');
+    }
     readfile($filePath);
     exit;
 }
@@ -171,7 +174,11 @@ if (strpos($uri, '/_assets/') !== false || preg_match('/\.(js|css|png|jpe?g|gif|
 }
 
 // 5. Route /undangan or /undangan.html to undangan.html, and default fallback to index.html
+if (!headers_sent() && extension_loaded('zlib') && !ini_get('zlib.output_compression')) {
+    ob_start('ob_gzhandler');
+}
 header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: public, max-age=0, must-revalidate');
 if (preg_match('#/undangan(\.html)?/?$#i', $uri)) {
     readfile(__DIR__ . '/undangan.html');
 } else {

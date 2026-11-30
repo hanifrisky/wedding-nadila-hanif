@@ -129,6 +129,10 @@ class WeddingHandler(SimpleHTTPRequestHandler):
             self.send_header('Content-Type', content_type)
             self.send_header('Content-Length', str(size))
             self.send_header('Accept-Ranges', 'bytes')
+            if '_assets' in filepath:
+                self.send_header('Cache-Control', 'public, max-age=86400')
+            else:
+                self.send_header('Cache-Control', 'no-cache')
             self.end_headers()
             
             with open(filepath, 'rb') as f:
